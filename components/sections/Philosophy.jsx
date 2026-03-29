@@ -1,102 +1,69 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import gsap from "gsap";
-
-const chars = "!<>-_\\/[]{}—=+*^?#________";
-
-function ScrambleText({ text, active }) {
-  const [output, setOutput] = useState(text);
-  const frame = useRef(0);
-  const animationReq = useRef();
-
-  useEffect(() => {
-    if (!active) return;
-
-    let iteration = 0;
-    const animate = () => {
-      setOutput(text.split("").map((char, index) => {
-        if (index < iteration) return text[index];
-        return chars[Math.floor(Math.random() * chars.length)];
-      }).join(""));
-
-      if (iteration >= text.length) {
-        cancelAnimationFrame(animationReq.current);
-      } else {
-        iteration += 1/3;
-        animationReq.current = requestAnimationFrame(animate);
-      }
-    };
-
-    animate();
-    return () => cancelAnimationFrame(animationReq.current);
-  }, [active, text]);
-
-  return <span>{output}</span>;
-}
+import { useRef, useState } from "react";
+import ScrambleText from "@/components/ui/ScrambleText";
+import Particles from "@/components/ui/Particles";
 
 const Philosophy = () => {
   const containerRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-        gsap.to(containerRef.current, {
-            scrollTrigger: {
-                trigger: containerRef.current,
-                start: "top 60%",
-                onEnter: () => setIsVisible(true)
-            }
-        });
-    }, containerRef);
-    
-    return () => ctx.revert();
-  }, []);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
 
   return (
     <section 
       ref={containerRef} 
       id="philosophy"
-      className="relative w-full min-h-screen py-40 px-6 flex items-center bg-black overflow-hidden"
+      className="relative w-full min-h-screen py-48 px-6 flex items-center bg-background overflow-hidden"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.1),transparent_70%)]" />
+      <Particles color="#ffffff" quantity={60} staticity={30} />
       
-      <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+      <div className="absolute inset-0 opacity-[0.02] pointer-events-none" 
+           style={{ backgroundImage: 'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)', backgroundSize: '100px 100px' }} />
+      
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-32 items-center relative z-10">
         
-        <div className="relative group">
-          <div className="phil-elem">
-            <p className="text-purple-500 font-bold text-xs uppercase tracking-[0.4em] mb-10">The Conventional Logic</p>
+        <div 
+          className="reveal-element relative group cursor-default"
+          onMouseEnter={() => setHoveredIdx(0)}
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
+          <div className="flex items-center gap-8 mb-16 opacity-30 group-hover:opacity-100 transition-all duration-700">
+            <div className="h-[1px] w-16 bg-white" />
+            <p className="text-white font-bold text-xs uppercase tracking-[0.8em]">Conventional Logic</p>
           </div>
           
-          <div className="phil-elem">
-            <h2 className="text-white/30 font-bold text-5xl md:text-7xl lg:text-8xl tracking-tighter leading-none mb-6">
-               {isVisible ? <ScrambleText text="Most ask:" active={isVisible} /> : "Most ask:"}
-            </h2>
-          </div>
+          <h2 className="font-heading font-bold text-[clamp(48px,8vw,100px)] tracking-tighter leading-none mb-10 select-none">
+             <ScrambleText text="Most ask:" isHovered={hoveredIdx === 0} color="text-white/60" />
+          </h2>
           
-          <div className="phil-elem">
-            <h2 className="text-white font-bold text-6xl md:text-8xl lg:text-9xl tracking-tighter leading-none uppercase select-none">
-              WHAT<br/>WORKS<span className="text-purple-500">?</span>
-            </h2>
-          </div>
+          <h2 className="font-heading font-bold text-[clamp(64px,12vw,160px)] tracking-tighter leading-[0.8] uppercase select-none transition-all duration-1000 group-hover:text-white group-hover:translate-x-10 text-white/10">
+            WHAT<br/>WORKS<span className="text-white/5">?</span>
+          </h2>
         </div>
 
-        <div className="relative md:mt-40">
-          <div className="phil-elem">
-            <p className="text-white/40 font-bold text-xs uppercase tracking-[0.4em] mb-10">The Visionary Approach</p>
+        <div 
+          className="reveal-element relative md:mt-64 cursor-default"
+          onMouseEnter={() => setHoveredIdx(1)}
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
+          <div className="flex items-center gap-8 mb-16 opacity-30 group-hover:opacity-100 transition-all duration-700">
+            <div className="h-[1px] w-16 bg-primary" />
+            <p className="text-primary font-bold text-xs uppercase tracking-[0.8em]">Visionary Approach</p>
           </div>
           
-          <div className="phil-elem">
-            <h2 className="text-purple-200/40 italic font-light text-5xl md:text-7xl lg:text-8xl tracking-tighter leading-none mb-6">
-              I ask:
-            </h2>
-          </div>
+          <h2 className="text-white/40 italic font-light font-heading text-[clamp(48px,8vw,100px)] tracking-tighter leading-none mb-10">
+            I ask:
+          </h2>
           
-          <div className="phil-elem group">
-            <h2 className="text-purple-500 font-bold text-5xl md:text-7xl lg:text-8xl tracking-tighter leading-none neon-glow group-hover:scale-105 transition-transform duration-700 select-none">
-               {isVisible ? <ScrambleText text="What Is Possible?" active={isVisible} /> : "What Is Possible?"}
+          <div className="group">
+            <h2 className="text-white font-heading font-bold text-[clamp(48px,8vw,120px)] tracking-tighter leading-none transition-all duration-1000 select-none group-hover:translate-x-10">
+               <ScrambleText text="What Is Possible?" isHovered={hoveredIdx === 1} color="text-primary" />
             </h2>
           </div>
+
+          <div className="mt-20 h-[1px] w-full bg-gradient-to-r from-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-1000 blur-[0.5px]" />
+          <p className="mt-8 text-white/30 text-lg font-light leading-relaxed max-w-sm group-hover:text-white/50 transition-colors duration-700">
+            Refusing the status quo. Architecting for where the future is going, not where it is today.
+          </p>
         </div>
 
       </div>

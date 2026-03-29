@@ -5,7 +5,9 @@ import gsap from "gsap";
 import { cn } from "@/lib/utils";
 import Magnetic from "@/components/ui/Magnetic";
 import { ArrowRight, Globe } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import HeroParticles from "@/components/ui/HeroParticles";
+import { Canvas } from "@react-three/fiber";
 
 const WordRotation = () => {
     const words = ["Visionary", "Creative", "Strategic", "Innovative"];
@@ -27,138 +29,245 @@ const WordRotation = () => {
         return () => clearInterval(interval);
     }, []);
 
-    return <span ref={wordRef} className="inline-block">{words[index]}</span>;
+    return (
+        <span
+            ref={wordRef}
+            className="inline-block"
+            style={{
+                background: "linear-gradient(90deg,#a855f7,#ec4899)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                textShadow: "none",
+                filter: "drop-shadow(0 0 20px rgba(168,85,247,0.35))"
+            }}
+        >
+            {words[index]}
+        </span>
+    );
 };
 
 const Hero = () => {
   const containerRef = useRef(null);
   const cardRef = useRef(null);
-  const tagRef = useRef(null);
-  const headingRef = useRef(null);
-  const descRef = useRef(null);
-  const btnsRef = useRef(null);
   const [mounted, setMounted] = useState(false);
+
+  // Framer Motion 3D Hover Effect
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x, { stiffness: 100, damping: 20 });
+  const mouseYSpring = useSpring(y, { stiffness: 100, damping: 20 });
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
+
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
 
   useEffect(() => {
     setMounted(true);
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.from(tagRef.current, { y: 20, opacity: 0, duration: 0.8 })
-        .from(headingRef.current, { y: 40, opacity: 0, duration: 1 }, "-=0.6")
-        .from(descRef.current, { y: 20, opacity: 0, duration: 0.8 }, "-=0.6")
-        .from(btnsRef.current, { y: 20, opacity: 0, duration: 0.8 }, "-=0.6");
-
-      // Card 3D Tilt
-      const handleMouseMove = (e) => {
-        const { clientX, clientY } = e;
-        const { innerWidth, innerHeight } = window;
-        const x = (clientX / innerWidth - 0.5) * 10;
-        const y = (clientY / innerHeight - 0.5) * -10;
-        
-        gsap.to(cardRef.current, {
-          rotateY: x,
-          rotateX: y,
-          duration: 1,
-          ease: "power2.out",
-        });
-      };
-
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
+      gsap.from(".hero-content > *", {
+        y: 50,
+        opacity: 0,
+        duration: 1.4,
+        stagger: 0.18,
+        ease: "expo.out",
+        clearProps: "all"
+      });
     }, containerRef);
-
     return () => ctx.revert();
   }, []);
 
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen w-full flex items-center justify-end overflow-hidden bg-black pr-[8vw] pt-20"
+      className="relative min-h-[110vh] w-full flex items-center justify-center lg:justify-end lg:pr-[8vw] pt-28 overflow-visible"
       id="hero"
     >
-      {/* Background Image & Cinematic Overlay */}
-      <div className="absolute inset-0 z-0">
-         <img src="/assets/hero.jpg" alt="" className="w-full h-full object-cover object-center" />
-         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/25 to-black/35 pointer-events-none" />
+      {/* ── Background Layer ─────────────────────────────── */}
+      <div className="absolute inset-0 z-0 bg-black">
+
+        {/* 1. Hero image with subtle blur */}
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url('/assets/hero.jpg')`,
+            filter: "blur(2px) brightness(0.55)",
+            transform: "scale(1.04)", // prevents blur edge bleed
+          }}
+        />
+
+        {/* 2. Dark gradient overlay for readability */}
+        <div
+          className="absolute inset-0 z-[1]"
+          style={{
+            background: "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.75) 100%)"
+          }}
+        />
+
+        {/* 3. Particles — background layer only, low opacity */}
+        <div className="absolute inset-0 z-[2]" style={{ opacity: 0.25 }}>
+          <Canvas camera={{ position: [0, 0, 15] }}>
+            <HeroParticles count={500} />
+          </Canvas>
+        </div>
       </div>
 
-      {/* Floating Particles */}
-      <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
-        {mounted && [...Array(8)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1.5 h-1.5 rounded-full bg-[#ff00d4] opacity-60 blur-[1px]"
-            initial={{ 
-              x: Math.random() * 100 + "%", 
-              y: Math.random() * 100 + "%",
-              scale: Math.random() * 0.5 + 0.5 
-            }}
-            animate={{ 
-              y: ["-20%", "120%"],
-              x: i % 2 === 0 ? ["0%", "5%"] : ["0%", "-5%"]
-            }}
-            transition={{ 
-              duration: Math.random() * 20 + 20, 
-              repeat: Infinity, 
-              ease: "linear" 
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Glass Card Container */}
-      <div 
+      {/* ── Glass Card ───────────────────────────────────── */}
+      <div
         ref={cardRef}
-        className="relative z-10 w-full max-w-[520px] p-12 rounded-[20px] bg-black/45 backdrop-blur-[10px] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.45)] flex flex-col items-start perspective-1000"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className="relative z-10 w-full max-w-[600px] px-6 lg:px-0"
+        style={{ perspective: "2000px" }}
       >
-        <div ref={tagRef} className="hero-tag mb-6">
-            <span className="text-[12px] font-medium tracking-[0.35em] text-white/60 uppercase">
-                AADITYA TIWARI
-            </span>
-        </div>
-
-        <h1 ref={headingRef} className="hero-heading text-left select-none mb-4">
-          <span className="block text-[64px] font-semibold text-white/60 leading-[1.1]">
-            <WordRotation />
-          </span>
-          <span className="block text-[72px] font-bold text-[#ff00d4] leading-[1.05] [text-shadow:0_0_25px_rgba(255,0,212,0.35)]">
-            Architect.
-          </span>
-        </h1>
-
-        <p
-          ref={descRef}
-          className="text-white/85 text-[16px] max-w-[420px] text-left font-light leading-[1.6] mb-10"
+        <motion.div
+          style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+          className="hero-content w-full flex flex-col items-start relative overflow-visible rounded-[32px]"
+          style={{
+            rotateX,
+            rotateY,
+            transformStyle: "preserve-3d",
+            background: "rgba(20,10,35,0.65)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
+            padding: "clamp(32px,4vw,56px)",
+            borderRadius: "32px",
+          }}
         >
-          Crafting high-performance digital experiences where code meets creativity.
-          Specializing in AI-driven interfaces and immersive web systems.
-        </p>
+          {/* Neon border accent */}
+          <div className="absolute -inset-[1px] rounded-[33px] bg-gradient-to-tr from-purple-500/20 via-transparent to-pink-500/20 z-[-1] pointer-events-none" />
 
-        <div ref={btnsRef} className="hero-btns flex flex-wrap gap-5 justify-start">
-          <Magnetic strength={0.2}>
-            <button 
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-                className="group relative px-[28px] py-[14px] bg-white text-[#111] font-bold rounded-[28px] overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl"
+          {/* Tag */}
+          <div className="mb-10 px-5 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
+            <span className="text-[10px] font-bold tracking-[0.5em] text-white/60 uppercase">
+              AADITYA TIWARI — ARCHITECT
+            </span>
+          </div>
+
+          {/* Heading */}
+          <h1 className="text-left select-none relative" style={{ marginBottom: "24px" }}>
+            <span
+              className="block font-bold leading-[1.1]"
+              style={{ fontSize: "clamp(40px,5vw,56px)", marginBottom: "4px" }}
             >
-                <span className="relative z-10 flex items-center gap-2 group-hover:text-white transition-colors duration-300">
-                  Explore Work <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <WordRotation />
+            </span>
+            <span
+              className="block font-black leading-[1] tracking-tighter text-white"
+              style={{
+                fontSize: "clamp(40px,8vw,82px)",
+                color: "#ffffff",
+                textShadow: "0 2px 30px rgba(0,0,0,0.4)"
+              }}
+            >
+              Digital Legacy<span style={{ color: "#a855f7" }}>.</span>
+            </span>
+          </h1>
+
+          {/* Paragraph */}
+          <p
+            className="text-left font-normal leading-relaxed tracking-wide"
+            style={{
+              color: "#C9C9D4",
+              fontSize: "18px",
+              lineHeight: "1.6",
+              maxWidth: "540px",
+              marginBottom: "36px",
+            }}
+          >
+            Engineering high-performance creative ecosystems where structural logic meets immersive design.{" "}
+            Specializing in AI-driven interfaces and modular systems.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-wrap justify-start w-full" style={{ gap: "16px" }}>
+            {/* Primary */}
+            <Magnetic strength={0.2}>
+              <button
+                onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}
+                className="group relative overflow-hidden transition-all active:scale-95"
+                style={{
+                  background: "white",
+                  color: "black",
+                  padding: "14px 26px",
+                  borderRadius: "40px",
+                  fontWeight: "600",
+                  fontSize: "15px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  boxShadow: "0 0 0 0 rgba(168,85,247,0)",
+                  transition: "transform 0.2s ease, box-shadow 0.3s ease",
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.transform = "scale(1.05)";
+                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(168,85,247,0.4)";
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.transform = "scale(1)";
+                  e.currentTarget.style.boxShadow = "0 0 0 0 rgba(168,85,247,0)";
+                }}
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  Explore Artifacts
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 -rotate-45 group-hover:rotate-0" />
                 </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none" />
-            </button>
-          </Magnetic>
-          
-          <Magnetic strength={0.15}>
-            <button 
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-[28px] py-[14px] bg-white/10 border border-white/20 text-white font-bold rounded-[28px] hover:bg-white/20 transition-all backdrop-blur-md flex items-center gap-2"
-            >
-                <Globe className="w-4 h-4" /> Let's Connect
-            </button>
-          </Magnetic>
-        </div>
-      </div>
+                {/* Hover gradient fill */}
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-500 translate-y-full group-hover:translate-y-0 transition-transform duration-400 pointer-events-none rounded-[40px]" />
+                <span className="relative z-10 group-hover:text-white flex items-center gap-2 hidden">
+                  Explore Artifacts <ArrowRight className="w-4 h-4" />
+                </span>
+              </button>
+            </Magnetic>
 
+            {/* Secondary — glass style */}
+            <Magnetic strength={0.15}>
+              <button
+                onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+                className="group flex items-center gap-3 transition-all duration-300"
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  color: "white",
+                  padding: "14px 26px",
+                  borderRadius: "40px",
+                  fontWeight: "600",
+                  fontSize: "15px",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.1)";
+                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
+                }}
+              >
+                <Globe className="w-4 h-4 text-purple-400 group-hover:rotate-12 transition-transform duration-300" />
+                Connect
+              </button>
+            </Magnetic>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 };

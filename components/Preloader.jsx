@@ -65,33 +65,70 @@ export default function Preloader({ onComplete }) {
   const containerRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
+  const isCompleted = useRef(false);
+
   useEffect(() => {
     setMounted(true);
-    setIsDesktop(window.innerWidth > 1024);
+    const isDesk = window.innerWidth > 1024;
+    setIsDesktop(isDesk);
     
-    const obj = { value: 0 };
-    gsap.to(obj, {
-      value: 100,
-      duration: 3.5,
-      ease: "power2.inOut",
-      onUpdate: () => setProgress(Math.floor(obj.value)),
-      onComplete: () => {
-          gsap.to(containerRef.current, {
-              opacity: 0,
-              scale: 1.1,
-              filter: "blur(40px)",
-              duration: 1.5,
-              ease: "expo.inOut",
-              onComplete: onComplete
-          });
-      }
-    });
+    // Safety Timeout Fallback (Definitive 5.5s release)
+    const safetyTimeout = setTimeout(() => {
+        if (!isCompleted.current) {
+            console.log("Preloader: Critical fallback activated.");
+            setProgress(100);
+            isCompleted.current = true;
+            onComplete();
+        }
+    }, 5500);
 
+    // Ultra-Stable Progress Sweep
+    // We use a local variable to track progress to avoid closure staleness
+    let currentProgress = 0;
+    const interval = setInterval(() => {
+        // Dynamic speed: starts fast, slows down at the end for "prestige" feel
+        const increment = currentProgress < 80 ? 2 : 1;
+        currentProgress += increment;
+        
+        if (currentProgress >= 100) {
+            currentProgress = 100;
+            setProgress(100);
+            clearInterval(interval);
+            isCompleted.current = true;
+            
+            // Final Exit Sequence
+            gsap.to(containerRef.current, {
+                opacity: 0,
+                scale: 1.05,
+                backgroundColor: "rgba(0,0,0,0)",
+                filter: "blur(40px)",
+                duration: 1.2,
+                ease: "power4.inOut",
+                onComplete: () => {
+                   clearTimeout(safetyTimeout);
+                   onComplete();
+                }
+            });
+        } else {
+            setProgress(currentProgress);
+        }
+    }, 35); // Approx 3 seconds to 100%
+
+    return () => {
+        clearTimeout(safetyTimeout);
+        clearInterval(interval);
+    };
+  }, [onComplete]); // Only depend on onComplete
+
+  useEffect(() => {
     const handleMouseMove = (e) => {
       if (!isDesktop) return;
-      lastMousePos.current = { x: e.clientX, y: e.clientY };
       
-      const dist = Math.hypot(e.clientX - lastMousePos.current.x, e.clientY - lastMousePos.current.y);
+      const dx = e.clientX - lastMousePos.current.x;
+      const dy = e.clientY - lastMousePos.current.y;
+      const dist = Math.hypot(dx, dy);
+      
+      lastMousePos.current = { x: e.clientX, y: e.clientY };
       // Logic for spawning on distance or velocity
     };
 
@@ -125,7 +162,7 @@ export default function Preloader({ onComplete }) {
   if (!mounted) return null;
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-[9999] bg-[#050505] flex items-center justify-center overflow-hidden">
+    <div ref={containerRef} className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-3xl flex items-center justify-center overflow-hidden">
       {/* Background Animated Gradient */}
       <div className="absolute inset-0 opacity-20">
           <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/30 rounded-full blur-[120px] animate-pulse" />

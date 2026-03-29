@@ -20,59 +20,44 @@ export default function CommitRoutine() {
     <div 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full h-full glass rounded-[2.5rem] p-8 shadow-2xl flex flex-col justify-between overflow-hidden border-white/10 group cursor-none"
+      className="relative w-full h-full glass rounded-[2.5rem] p-10 shadow-sm flex flex-col justify-between overflow-hidden border-white/5 group bg-white/[0.01]"
     >
       <div className="relative z-10">
-        <h3 className="text-white font-bold text-xl mb-6 tracking-tight">Synaptic Routine</h3>
-        <div className="grid grid-cols-7 gap-2">
+        <div className="flex items-center gap-3 mb-8">
+            <div className="w-1 h-1 rounded-full bg-white/20" />
+            <h3 className="text-white/40 font-bold text-[10px] uppercase tracking-[0.4em]">Synaptic Grid</h3>
+        </div>
+        <div className="grid grid-cols-7 gap-1.5">
           {[...Array(49)].map((_, i) => (
-            <HeatmapCell key={i} index={i} mousePos={mousePos} />
+            <HeatmapCell key={i} />
           ))}
         </div>
       </div>
 
-      <div className="relative z-10 mt-8">
-        <div className="w-full py-4 rounded-2xl bg-purple-600/10 border border-purple-500/20 text-purple-400 font-bold text-[10px] uppercase tracking-[0.3em] text-center backdrop-blur-sm group-hover:border-purple-500/40 transition-colors">
-            Neutral Grid Synchronized
-        </div>
+      <div className="relative z-10">
+        <p className="text-[10px] text-white/20 font-medium tracking-[0.2em] uppercase text-center border-t border-white/5 pt-6">
+            Rhythm of contribution
+        </p>
       </div>
 
-      {/* Reactive Glow Follower */}
+      {/* Very subtle soft glow */}
       <div 
-        className="absolute w-64 h-64 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none z-0"
+        className="absolute w-40 h-40 bg-white/[0.03] rounded-full blur-[60px] pointer-events-none z-0 transition-opacity duration-500 opacity-0 group-hover:opacity-100"
         style={{
-          left: mousePos.x - 128,
-          top: mousePos.y - 128,
+          left: mousePos.x - 80,
+          top: mousePos.y - 80,
         }}
       />
     </div>
   );
 }
 
-function HeatmapCell({ index, mousePos }) {
-  const cellRef = useRef(null);
-  const [intensity, setIntensity] = useState(0);
-
-  useEffect(() => {
-    if (!cellRef.current) return;
-    const rect = cellRef.current.getBoundingClientRect();
-    const cellX = rect.left + rect.width / 2;
-    const cellY = rect.top + rect.height / 2;
-    
-    // We need absolute mouse pos for this calculation or pass relative
-    // For simplicity, let's use a distance-based intensity
-  }, [mousePos]);
-
-  // Using CSS-based proximity for high performance
+function HeatmapCell() {
   return (
     <motion.div
-      ref={cellRef}
-      whileHover={{ scale: 1.2, backgroundColor: "rgba(168, 85, 247, 0.6)" }}
-      className="w-full aspect-square bg-white/5 rounded-sm border border-white/5 transition-all duration-300"
-      style={{
-          // We can use a custom property for smooth transitions
-          boxShadow: intensity > 0 ? `0 0 ${intensity * 10}px rgba(168, 85, 247, 0.4)` : 'none'
-      }}
+      whileHover={{ scale: 1.1, backgroundColor: "rgba(255, 255, 255, 0.08)" }}
+      className="w-full aspect-square bg-white/[0.02] rounded-[4px] border border-white/[0.02] transition-colors duration-500"
     />
   );
 }
+

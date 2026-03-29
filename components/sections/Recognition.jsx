@@ -1,106 +1,107 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
+import { useRef } from "react";
+import { ChevronRight } from "lucide-react";
+import Magnetic from "@/components/ui/Magnetic";
 
 const Recognition = () => {
   const containerRef = useRef(null);
-  const imageRef = useRef(null);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".recog-animate", {
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 70%",
-        },
-        y: 60,
-        opacity: 0,
-        stagger: 0.2,
-        duration: 1.2,
-        ease: "power4.out",
-      });
-    }, containerRef);
-    return () => ctx.revert();
-  }, []);
-
-  const handleMouseMove = (e) => {
-    if (!imageRef.current) return;
-    const rect = imageRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
-  };
 
   return (
     <section
       ref={containerRef}
       id="recognition"
-      className="relative w-full py-40 px-6 bg-black text-white overflow-hidden border-t border-white/5"
+      className="relative w-full overflow-hidden bg-background px-6"
+      style={{ paddingBlock: "clamp(100px, 12vh, 160px)" }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(168,85,247,0.1),transparent_50%)]" />
-      
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20">
-        
-        {/* Left: Achievement Portrait with Spotlight Mask */}
-        <div 
-            ref={imageRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={() => setMousePos({ x: 50, y: 50 })}
-            className="recog-animate relative w-full lg:w-1/2 aspect-[4/5] rounded-[3rem] overflow-hidden group shadow-2xl border border-white/10 cursor-none"
-        >
-           <img
-              src="/assets/recognition.jpg"
-              alt="Recognition"
-              className="w-full h-full object-cover grayscale brightness-50 contrast-125 transition-all duration-700"
-              style={{
-                  clipPath: `circle(150px at ${mousePos.x}% ${mousePos.y}%)`,
-                  filter: `grayscale(0) brightness(1) contrast(1)`,
-              }}
-           />
-           <img
-              src="/assets/recognition.jpg"
-              alt="Recognition"
-              className="absolute inset-0 w-full h-full object-cover grayscale brightness-50 opacity-100 -z-10"
-           />
-           
-           <div 
-             className="absolute pointer-events-none w-20 h-20 border-2 border-white/30 rounded-full mix-blend-difference hidden group-hover:block"
-             style={{
-                 left: `${mousePos.x}%`,
-                 top: `${mousePos.y}%`,
-                 transform: 'translate(-50%, -50%)',
-             }}
-           />
+      {/* Ambient background effects */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Central Purple Glow */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] opacity-[0.08] blur-[120px]"
+          style={{
+            background: "radial-gradient(circle, var(--primary), transparent 70%)",
+          }}
+        />
+        {/* Faint Grid Pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.02]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E")`,
+          }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
+      </div>
+
+      <div className="relative z-10 max-w-[720px] mx-auto flex flex-col items-center text-center">
+        {/* Small Label */}
+        <div className="reveal-element flex items-center gap-4 mb-8">
+          <div className="h-[1px] w-8 bg-primary/40" />
+          <span className="text-primary/60 font-bold text-[13px] tracking-[0.6em] uppercase leading-none">
+            Official Endorsement
+          </span>
+          <div className="h-[1px] w-8 bg-primary/40" />
         </div>
 
-        {/* Right: Context */}
-        <div className="w-full lg:w-1/2 relative z-10">
-          <h2 className="recog-animate text-purple-500 font-bold text-sm uppercase tracking-[0.4em] mb-8">Official Endorsement</h2>
-          <h3 className="recog-animate text-white font-bold text-5xl md:text-7xl tracking-tighter leading-none mb-10 neon-glow">
-            Leadership <br /> & Diplomacy<span className="text-purple-500">.</span>
-          </h3>
+        {/* Heading */}
+        <h3 className="reveal-element text-white font-heading font-bold text-[clamp(48px,6vw,72px)] tracking-[-0.02em] opacity-95 leading-[1.15] mb-6">
+          Leadership<br />
+          <span className="gradient-text" style={{ background: "linear-gradient(90deg, #a855f7, #ec4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            & Diplomacy.
+          </span>
+        </h3>
+
+        {/* Paragraph */}
+        <p className="reveal-element text-[#E5E7EB] text-[18px] font-normal leading-[1.6] mb-10 max-w-[640px]">
+          Recognized for strategic leadership, policy thinking, and structured communication 
+          within the Student Parliament under the PICSEL Committee.
+        </p>
+
+        {/* CTA Button */}
+        <div className="reveal-element mb-16">
+          <Magnetic strength={0.2}>
+            <a
+              href="https://www.linkedin.com/feed/update/urn:li:activity:7431926442927566848/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative inline-flex items-center gap-4 px-12 py-5 rounded-full text-white font-bold text-xs uppercase tracking-[0.4em] transition-all duration-500 overflow-hidden"
+              style={{
+                border: "1px solid rgba(168, 85, 247, 0.6)",
+                background: "rgba(255, 255, 255, 0.03)",
+                backdropFilter: "blur(10px)",
+              }}
+            >
+              {/* Neon Glow on Hover */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-primary/10 blur-xl -z-1" />
+              <div className="absolute -inset-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 blur-[2px] -z-1" />
+              
+              <span className="relative z-10">View Endorsement</span>
+              <ChevronRight size={18} className="relative z-10 transition-transform duration-500 group-hover:translate-x-2" />
+            </a>
+          </Magnetic>
+        </div>
+
+        {/* Metadata Row */}
+        <div className="reveal-element w-full pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20">
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[0.4em]">Event</span>
+            <span className="text-white text-[15px] font-medium">Student Parliament</span>
+          </div>
           
-          <div className="recog-animate space-y-8 text-lg md:text-xl text-white/60 font-light leading-relaxed">
-            <p>
-              Awarded for excellence in the <span className="text-white font-medium">Student Parliament</span> organized by the PICSEL Committee. 
-            </p>
-            <p>
-              Demonstrated exceptional skills in democratic reasoning, policy deconstruction, and strategic leadership. A testament to the belief that logic is the ultimate power in any system—human or digital.
-            </p>
-            
-            <Button asChild className="rounded-full bg-white text-black hover:bg-purple-600 hover:text-white transition-all px-10 py-6 text-lg font-bold shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-               <a href="https://www.linkedin.com/feed/update/urn:li:activity:7431926442927566848/" target="_blank">
-                  View Endorsement <ExternalLink className="ml-2 w-4 h-4" />
-               </a>
-            </Button>
+          <div className="hidden md:block h-10 w-[1px] bg-white/10" />
+          
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[0.4em]">Organized By</span>
+            <span className="text-white text-[15px] font-medium">PICSEL Committee</span>
+          </div>
+          
+          <div className="hidden md:block h-10 w-[1px] bg-white/10" />
+          
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[0.4em]">Recognition</span>
+            <span className="text-primary text-[15px] font-bold">Runner-Up Speaker</span>
           </div>
         </div>
-
       </div>
     </section>
   );
